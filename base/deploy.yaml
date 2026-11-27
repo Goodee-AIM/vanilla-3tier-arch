@@ -1,0 +1,160 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: aim-pod
+  labels:
+    app: aim
+
+spec:
+  restartPolicy: Always
+
+  containers:
+    - name: db
+      image: localhost/aim/db:v1
+      imagePullPolicy: Never
+
+      ports:
+        - containerPort: 3306
+
+      env:
+        - name: MYSQL_DATABASE
+          value: cnc_wearpoint
+
+        - name: MYSQL_USER
+          value: cnc_app
+
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: aim-secret
+              key: db-password
+
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: aim-secret
+              key: mysql-root-password
+
+      volumeMounts:
+        - name: mysql-data
+          mountPath: /var/lib/mysql
+
+    - name: mlflow
+      image: localhost/aim/mlflow:v1
+      imagePullPolicy: Never
+
+      ports:
+        - containerPort: 5000
+
+      volumeMounts:
+        - name: mlflow-data
+          mountPath: /mlflow
+    - name: api
+      image: localhost/aim/api:v1
+      imagePullPolicy: Never
+
+      ports:
+        - containerPort: 8000
+
+      envFrom:
+        - configMapRef:
+            name: aim-config
+
+      env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: aim-secret
+              key: db-password
+
+        - name: PREDICTION_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: aim-secret
+              key: prediction-token
+
+      volumeMounts:
+        - name: storage-data
+          mountPath: /data
+        - name: manual-inputs
+          mountPath: /manual-inputs
+        - name: db-ca
+          mountPath: /etc/mysql/certs
+          readOnly: true
+
+    - name: serving
+      image: localhost/aim/serving:v1
+      imagePullPolicy: Never
+
+      ports:
+        - containerPort: 8001
+
+      env:
+        - name: MLFLOW_TRACKING_URI
+          value: "http://127.0.0.1:5000"
+        - name: MODEL_NAME
+          value: cnc-wearpoint-multitask
+        - name: MODEL_ALIAS
+          value: candidate
+
+    - name: web
+      image: localhost/aim/web:v1
+      imagePullPolicy: Never
+
+      ports:
+        - containerPort: 443
+
+      volumeMounts:
+        - name: web-tls
+          mountPath: /etc/nginx/certs
+          readOnly: true
+
+  volumes:
+    - name: mysql-data
+      persistentVolumeClaim:
+        claimName: aim-mysql-data
+
+    - name: mlflow-data
+      persistentVolumeClaim:
+        claimName: aim-mlflow-data
+
+    - name: storage-data
+      persistentVolumeClaim:
+        claimName: aim-storage-data
+
+    - name: manual-inputs
+      persistentVolumeClaim:
+        claimName: aim-manual-inputs
+
+    - name: db-ca
+      persistentVolumeClaim:
+        claimName: aim-db-ca
+
+    - name: web-tls
+      persistentVolumeClaim:
+        claimName: aim-web-tls
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aim-mysql-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aim-mlflow-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi

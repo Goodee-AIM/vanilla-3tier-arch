@@ -1,0 +1,6 @@
+.env
+.local/
+certs/
+checkpoints/
+__pycache__/
+node_modules/

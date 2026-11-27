@@ -1,0 +1,1451 @@
+/* 화면별 레이아웃과 팝업 스타일. 같은 우선순위의 선택자가 반복되면 아래쪽 규칙이 최종 적용됩니다. */
+/* 기본 화면 설정 */
+:root {
+  font-size: 16px;
+  font-family: "맑은 고딕", "Malgun Gothic", Arial, sans-serif;
+  color: #1f2937;
+  background: #f3f5f8;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: block;
+  min-width: 360px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f3f5f8;
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  font-size: 15px;
+}
+
+button {
+  padding: 7px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* 대시보드 전체 틀 */
+.dashboard {
+  width: min(1440px, calc(100% - 40px));
+  margin: 20px auto;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+/* 상단 제목 */
+.header {
+  display: flex;
+  height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.header h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: 4px;
+  color: #2563eb;
+}
+
+.header > span {
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* 왼쪽 본문과 오른쪽 공통 알림창 */
+.dashboard-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  min-height: 720px;
+}
+
+.main-panel {
+  min-width: 0;
+}
+
+/* Set 선택 메뉴 */
+.set-navigation {
+  height: 50px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.set-navigation .set-button {
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.set-navigation .set-button.active {
+  border-bottom-color: #2563eb;
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+/* 본문 제목과 접이식 설정 */
+.main-content {
+  padding: 22px 28px 30px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  font-size: 22px;
+}
+
+.demo-badge {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.data-settings {
+  margin-bottom: 28px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.data-settings > summary {
+  padding: 10px 14px;
+  color: #475569;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.data-settings[open] > summary {
+  border-bottom: 1px solid #dce2ea;
+}
+
+.settings-content {
+  padding: 14px;
+}
+
+.settings-content input[type="file"] {
+  max-width: 100%;
+  font-size: 14px;
+}
+
+.settings-content button {
+  font-size: 15px;
+}
+
+/* 위쪽 이미지와 센서 그래프 */
+/* 공구 이미지와 고정 채널 센서 그래프의 배치입니다. */
+.monitoring-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.9fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.live-image-section {
+  min-width: 0;
+}
+
+.image-placeholder {
+  display: flex;
+  width: 100%;
+  min-height: 205px;
+  padding: 12px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #94a3b8;
+  border-radius: 22px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.image-placeholder img {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+}
+
+.image-placeholder > span {
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.measurement-time {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+/* 센서 그래프 네 개 */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sensor-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.sensor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.sensor-heading h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sensor-chart {
+  display: block;
+  width: 100%;
+  height: 65px;
+  margin-top: 7px;
+}
+
+.chart-caption {
+  text-align: right;
+  font-size: 13px;
+  line-height: 32.4px;
+  color: #94a3b8;
+}
+
+/* 모니터링 하단 진단 결과 */
+.diagnosis-layout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.diagnosis-layout .replacement-card {
+  display: flex;
+  min-width: 0;
+  padding: 12px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.status-dot {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.replacement-card h2 {
+  font-size: 22px;
+}
+
+.replacement-card p {
+  margin-top: 5px;
+  font-size: 16px;
+  color: #64748b;
+}
+
+.result-card {
+  display: flex;
+  min-width: 0;
+  min-height: 123px;
+  padding: 12px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.result-card > span {
+  font-size: 18px;
+  color: #64748b;
+}
+
+.result-card strong {
+  font-size: 22px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.result-card small {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+/* 오른쪽 전체 Set 공통 알림창 */
+.notification-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-left: 1px solid #cbd5e1;
+  background: #fcfdff;
+}
+
+.notification-heading {
+  display: flex;
+  height: 50px;
+  padding: 0 16px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.notification-heading h2 {
+  font-size: 20px;
+}
+
+.notification-heading > span {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.notification-content {
+  flex: 1;
+  padding: 20px 14px;
+  overflow-wrap: anywhere;
+}
+
+.notification-content button {
+  font-size: 15px;
+}
+
+.notification-footer {
+  padding: 14px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #94a3b8;
+}
+
+/* 작은 화면 대응 */
+@media (max-width: 1150px) {
+  .dashboard-body {
+    grid-template-columns: minmax(0, 1fr) 215px;
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+
+  .monitoring-layout {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .monitoring-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .live-image-section {
+    width: min(100%, 320px);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard {
+    width: calc(100% - 16px);
+    margin: 8px auto;
+  }
+
+  .dashboard-body {
+    grid-template-columns: 1fr;
+  }
+
+  .main-content {
+    padding: 18px 12px;
+  }
+
+  .notification-panel {
+    border-top: 1px solid #cbd5e1;
+    border-left: 0;
+  }
+
+  .sensor-grid {
+    gap: 8px;
+  }
+
+  .diagnosis-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-heading h2 {
+    font-size: 22px;
+  }
+}
+/* 대시보드 높이 고정 */
+.dashboard {
+  height: calc(100vh - 48px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  flex-shrink: 0;
+}
+
+.dashboard-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 왼쪽 화면은 내부에서 스크롤 */
+.main-panel {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 알림 개수와 관계없이 패널 높이 유지 */
+.notification-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.notification-heading,
+.notification-footer {
+  flex-shrink: 0;
+}
+
+/* 알림이 많아지면 목록 안에서 스크롤 */
+.notification-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+/* ===== 모니터링 ↔ 알림 페이지 전환 ===== */
+
+/* 페이지 전환 버튼의 위치 기준 */
+.header {
+  position: relative;
+}
+
+/* 헤더 오른쪽의 페이지 전환 버튼 */
+.page-switch {
+  position: absolute;
+  right: 18px;
+  top: 22px;
+  font-size: 15px;
+}
+
+/* 알림 페이지: 왼쪽 본문 + 오른쪽 상세 패널 */
+/* 전체 알림 페이지의 목록/미리보기 영역과 상세 정보 영역을 배치합니다. */
+.alerts-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 왼쪽 알림 본문: 내용이 길면 내부 스크롤 */
+.alerts-main {
+  padding: 24px 28px;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* 제목과 전체·미확인 건수를 양쪽에 배치 */
+.alerts-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.alerts-title h2 {
+  font-size: 22px;
+}
+
+/* 현재 세션의 알림 건수 */
+.alerts-title span {
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* ===== 경고 위험 알림 페이지 ===== */
+
+/* 왼쪽 이미지와 오른쪽 결과 카드를 두 열로 배치 */
+.alert-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* 이미지 위의 Set·경고 단계 제목 */
+.alert-preview h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.alert-preview-image {
+  display: flex;
+  min-width: 0;
+}
+
+.alert-preview-image .image-placeholder {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 440px;
+  padding: 16px;
+  gap: 12px;
+  border: 1px solid #dce2ea;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.alert-preview-image .image-placeholder img {
+  min-height: 0;
+  height: 100%;
+}
+
+.alert-preview-image .image-placeholder > span:only-child {
+  grid-row: 1 / -1;
+}
+
+/* 예측값·판정·확인 버튼 카드를 세로 배치 */
+.alert-preview-results {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  min-width: 0;
+  gap: 16px;
+}
+
+.alert-preview-results .result-card {
+  padding: 20px;
+  gap: 10px;
+  border-color: #dce2ea;
+  border-radius: 14px;
+  background: #fff;
+  word-break: keep-all;
+}
+
+/* 경고·위험 판정 카드 */
+.alert-status-box {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  font-size: 22px;
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 20px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.alert-status-box p {
+  font-size: 16px;
+}
+
+/* 판정 데이터 출처 안내 */
+.alert-status-box small {
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* ===== 전체 Set 알림 목록 ===== */
+
+/* 알림 목록의 바깥 테두리 */
+.alert-list-section {
+  margin-top: 26px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* 목록 제목 */
+.alert-list-section h3 {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Set·단계·확인 상태 필터: 공간이 부족하면 줄바꿈 */
+.alert-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  background: #f8fafc;
+}
+
+.alert-filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.alert-filters select {
+  padding: 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: white;
+}
+
+/* 표 높이를 제한하고 내부 스크롤 표시 */
+/* 스크롤바 공간을 확보해 목록 너비 변화 방지 */
+.alert-table-scroll {
+  max-height: 310px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+/* 알림 표: 셀 테두리를 합치고 내용 줄바꿈 방지 */
+.alert-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* 표 상단의 알림 건수·조회 안내 */
+.alert-table caption {
+  font-size: 14px;
+  text-align: left;
+  padding: 10px 14px;
+  color: #64748b;
+}
+
+/* 스크롤할 때 표의 열 제목을 상단에 고정 */
+.alert-table th {
+  background: #f1f5f9;
+  position: sticky;
+  top: 0;
+}
+
+.alert-table th,
+.alert-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* 판정 마모량 아래의 데이터 출처 */
+.alert-table small {
+  font-size: 13px;
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+}
+
+/* 현재 선택한 알림 행 강조 */
+.alert-table tr.is-selected {
+  background: #eff6ff;
+}
+
+/* 선택한 행 왼쪽에 강조 표시선 */
+.alert-table tr.is-selected td:first-child {
+  box-shadow: inset 3px 0 #2563eb;
+}
+
+/* ===== 오른쪽 알림 상세 패널 ===== */
+
+.alert-details {
+  overflow-y: auto;
+  min-width: 0;
+  padding: 24px 18px;
+  border-left: 1px solid #cbd5e1;
+  background: #fcfdff;
+}
+
+/* 상세 정보 카드 */
+.alert-details section {
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: white;
+}
+
+.alert-details h3 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+/* 상세 항목 이름: Set, 관측 시각, 이미지 등 */
+.alert-details dt {
+  font-size: 14px;
+  color: #64748b;
+  margin-top: 14px;
+}
+
+/* 상세 항목 값: 긴 파일명도 줄바꿈 */
+.alert-details dd {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.alert-details p,
+.alert-details small {
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.alert-details small {
+  display: block;
+  color: #64748b;
+  margin-top: 12px;
+}
+
+/* 상세 패널 안에 버튼이 있을 때 적용 */
+.alert-details button {
+  display: block;
+  margin-top: 12px;
+  width: 100%;
+  font-size: 15px;
+}
+
+/* 조회 조건에 맞는 알림이 없을 때 표시 */
+.alerts-empty {
+  padding: 30px 16px;
+  background: #f8fafc;
+  color: #64748b;
+  border-radius: 8px;
+  line-height: 1.8;
+}
+
+/* ===== 태블릿·작은 화면 대응 ===== */
+
+@media (max-width: 1100px) {
+  .alert-preview {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .alert-preview-image .image-placeholder {
+    min-height: 320px;
+  }
+
+  .alert-preview-image .image-placeholder img {
+    height: auto;
+  }
+}
+
+/* 화면 너비 900px 이하 */
+@media (max-width: 900px) {
+  /* 오른쪽 상세 패널 너비 축소 */
+  .alerts-page {
+    grid-template-columns: minmax(0, 1fr) 230px;
+  }
+
+  .alerts-main {
+    padding: 20px;
+  }
+
+  /* 헤더 내용에 맞게 높이 확장 */
+  .header {
+    height: auto;
+    min-height: 76px;
+    padding: 12px;
+  }
+
+  /* 페이지 전환 버튼을 일반 문서 흐름에 배치 */
+  .page-switch {
+    position: static;
+    margin-top: 5px;
+  }
+}
+
+/* 화면 너비 650px 이하 */
+@media (max-width: 650px) {
+  /* 본문과 상세 패널을 위아래로 배치 */
+  .alerts-page {
+    display: block;
+    overflow-y: auto;
+  }
+
+  /* 각 패널 대신 알림 페이지 전체에서 스크롤 */
+  .alerts-main,
+  .alert-details {
+    overflow: visible;
+  }
+
+  /* 제목과 알림 건수를 세로 배치 */
+  .alerts-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* 상세 패널의 구분선을 위쪽으로 변경 */
+  .alert-details {
+    border-left: 0;
+    border-top: 1px solid #cbd5e1;
+  }
+}
+
+/* ===== 전체 데이터 조회·동시 재생 ===== */
+
+/* 통합 제어 영역 */
+/* 기존 재생 제어 패널의 스타일입니다. 자동 모드에서는 App이 해당 컴포넌트를 숨깁니다. */
+.unified-controls {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+/* 재생 버튼과 Set 상태 버튼: 가로 배치 후 자동 줄바꿈 */
+.unified-actions,
+.set-playback-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 조회 결과와 센서 재생 상태 안내 */
+.unified-controls p {
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 데이터 전체 불러오기 버튼 강조 */
+.unified-actions button:first-child {
+  background: #2563eb;
+  color: white;
+}
+
+.set-playback-status button {
+  font-size: 15px;
+}
+
+/* 현재 화면에서 선택한 Set 버튼 강조 */
+.set-playback-status button[aria-pressed="true"] {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+/* ===== 판정 카드 아래 확인·이동 버튼 ===== */
+
+/* 확인·이동 영역의 바깥 카드 */
+.alert-preview-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  border: 1px solid #dce2ea;
+  border-radius: 14px;
+  background: #fff;
+}
+
+/* 확인과 이동 버튼을 가운데에 가로 배치 */
+.alert-preview-action-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 두 버튼의 최소 너비 */
+.alert-preview-action-buttons button {
+  min-width: 112px;
+  min-height: 40px;
+  border-radius: 8px;
+}
+
+.alert-preview-action-buttons .alert-move-button {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.alert-preview-action-buttons .alert-move-button:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+/* 확인 여부·확인 시각 표시 */
+.alert-preview-actions p {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.alert-confirmation-time {
+  display: block;
+}
+
+/* 이동 버튼 동작 안내 */
+.alert-preview-actions small {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 알림 페이지에서 예측 마모량, 마모 유형 표시 */
+.alert-preview-results .alert-wear-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.notification-heading {
+  gap: 8px;
+}
+
+.notification-heading > span {
+  margin-left: auto;
+}
+
+.notification-heading .notification-toggle {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.dashboard-body.dashboard-body--notifications-collapsed {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+
+.dashboard-body--notifications-collapsed .notification-heading {
+  justify-content: center;
+  padding: 0;
+}
+
+.dashboard-body--notifications-collapsed .notification-heading > :is(h2, span) {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .dashboard-body.dashboard-body--notifications-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+
+.dashboard {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+}
+
+.dashboard-body[hidden] {
+  display: none;
+}
+
+.dashboard {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+}
+
+.dashboard-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-body[hidden],
+.notification-panel[hidden] {
+  display: none;
+}
+
+.header-actions {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.header-actions .page-switch {
+  position: static;
+  margin: 0;
+}
+
+.notification-popover {
+  position: relative;
+}
+
+.notification-popover .notification-panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(600px, calc(100dvh - 150px));
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 15%);
+}
+
+@media (max-width: 900px) {
+  .header-actions {
+    position: static;
+    margin-top: 5px;
+  }
+
+  .notification-popover {
+    position: static;
+  }
+
+  .notification-popover .notification-panel {
+    right: 12px;
+  }
+}
+
+.header {
+  position: relative;
+}
+
+.header-actions {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.header-actions > .page-switch {
+  position: static;
+  margin: 0;
+}
+
+.dashboard-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 상단 알림 내역 버튼의 팝업 기준점입니다. 문서 흐름의 고정 사이드 공간을 차지하지 않습니다. */
+.alert-history-popover {
+  position: relative;
+}
+
+.alert-history-toggle {
+  display: block;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #334155;
+  list-style: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.alert-history-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.alert-history-popover > .notification-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, calc(100vw - 32px));
+  max-height: min(600px, calc(100dvh - 150px));
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 15%);
+}
+
+/* details가 닫힌 상태에서는 팝업을 표시하지 않습니다. 열림 상태는 브라우저가 관리합니다. */
+.alert-history-popover:not([open]) > .notification-panel {
+  display: none;
+}
+
+.alert-history-popover .notification-content {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .header-actions {
+    position: static;
+    margin-top: 5px;
+  }
+
+  .alert-history-popover {
+    position: static;
+  }
+
+  .alert-history-popover > .notification-panel {
+    right: 10px;
+  }
+}
+
+/* 자동 모니터링: 남은 화면 높이를 이미지와 그래프에 배분합니다. */
+.main-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main-panel > .set-navigation {
+  flex-shrink: 0;
+}
+
+.main-content--automatic {
+  display: grid;
+  flex: 1;
+  min-height: 580px;
+  grid-template-rows: auto minmax(320px, 1fr) auto;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+
+.main-content--automatic > .section-heading {
+  margin-bottom: 0;
+}
+
+.main-content--automatic > .monitoring-layout {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr);
+  align-items: stretch;
+  gap: 26px;
+}
+
+.main-content--automatic .live-image-section {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.main-content--automatic .live-image-section > .image-placeholder {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 16px;
+  gap: 12px;
+}
+
+.main-content--automatic .live-image-section .image-placeholder img {
+  min-height: 0;
+  height: 100%;
+  object-fit: contain;
+}
+
+.main-content--automatic .live-image-section .image-placeholder > span:only-child {
+  grid-row: 1 / -1;
+  align-self: center;
+}
+
+.main-content--automatic .measurement-time {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* 점선 파형 영역에 맞춰 박스를 줄이고 이미지 옆 중앙에 배치합니다. */
+.main-content--automatic .sensor-grid {
+  min-height: 0;
+  height: 100%;
+  max-height: 520px;
+  align-self: center;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.main-content--automatic .sensor-card {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 12px 14px;
+  gap: 6px;
+}
+
+.main-content--automatic .sensor-chart {
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+}
+
+.main-content--automatic > .diagnosis-layout {
+  margin-top: 0;
+  gap: 18px;
+}
+
+.main-content--automatic .diagnosis-layout > .replacement-card,
+.main-content--automatic .diagnosis-layout > .result-card {
+  min-height: 116px;
+  padding: 20px;
+}
+
+/* 작은 화면은 자연스러운 높이로 쌓고 본문 안에서 스크롤합니다. */
+@media (max-width: 1000px) {
+  .main-content--automatic {
+    flex: 0 0 auto;
+    min-height: 0;
+    grid-template-rows: auto auto auto;
+    gap: 20px;
+  }
+
+  .main-content--automatic > .monitoring-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .main-content--automatic .live-image-section > .image-placeholder {
+    height: clamp(280px, 45vw, 460px);
+  }
+
+  .main-content--automatic .sensor-grid {
+    height: auto;
+    max-height: none;
+    grid-auto-rows: minmax(180px, auto);
+    grid-template-rows: repeat(2, minmax(180px, auto));
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content--automatic {
+    padding: 18px 14px;
+  }
+
+  .main-content--automatic .sensor-grid,
+  .main-content--automatic > .diagnosis-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* 고정 사진과 소폭 축소한 그래프: 파일 크기가 달라도 배치는 유지합니다. */
+.main-content {
+  --monitor-photo-height: 520px;
+  --monitor-graph-height: 244px;
+}
+
+.main-content.main-content--automatic {
+  grid-template-rows: auto auto auto;
+  align-content: start;
+}
+
+.main-content > .monitoring-layout {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: 26px;
+}
+
+.main-content .monitoring-layout > .live-image-section {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: var(--monitor-photo-height) auto;
+  align-self: start;
+  gap: 12px;
+}
+
+.main-content .live-image-section > .image-placeholder {
+  display: grid;
+  height: var(--monitor-photo-height);
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 16px;
+  gap: 12px;
+}
+
+.main-content .live-image-section .image-placeholder img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100% !important;
+  object-fit: contain;
+}
+
+.main-content .live-image-section .image-placeholder > span:only-child {
+  grid-row: 1 / -1;
+  align-self: center;
+}
+
+.main-content .measurement-time {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.main-content .monitoring-layout > .sensor-grid {
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  align-self: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--monitor-graph-height));
+  gap: 16px;
+}
+
+.main-content .sensor-grid > .sensor-card {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 14px;
+  gap: 8px;
+}
+
+.main-content .sensor-card > .sensor-chart {
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+}
+
+/* 삭제한 설명의 자리에도 빈 공간이 남지 않게 합니다. */
+.main-content .sensor-card > .chart-caption {
+  display: none;
+}
+
+.main-content > .diagnosis-layout {
+  margin-top: 24px;
+}
+
+.main-content.main-content--automatic > .diagnosis-layout {
+  margin-top: 0;
+}
+
+@media (max-width: 1000px) {
+  .main-content {
+    --monitor-photo-height: 380px;
+    --monitor-graph-height: 190px;
+  }
+
+  .main-content > .monitoring-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content {
+    --monitor-photo-height: 300px;
+    --monitor-graph-height: 180px;
+  }
+
+  .main-content .monitoring-layout > .sensor-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, var(--monitor-graph-height));
+  }
+}
+
+/* 상세 패널 제거 후 알림 본문을 전체 너비로 표시 */
+.alerts-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 필요한 알림 페이지만 서버에서 조회합니다. */
+.alert-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid #e2e8f0;
+}

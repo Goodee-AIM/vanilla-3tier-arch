@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: aim-config
+
+data:
+  DB_HOST: "127.0.0.1"
+  DB_PORT: "3306"
+  DB_NAME: "cnc_wearpoint"
+  DB_USER: "cnc_app"
+  DB_SSL_ENABLED: "1"
+  DB_SSL_CA: "/etc/mysql/certs/ca.pem"
+
+  STORAGE_BACKEND: "local"
+  LOCAL_STORAGE_ROOT: "/data"
+  MANUAL_INPUT_ROOT: "/manual-inputs"
+
+  MLFLOW_TRACKING_URI: "http://127.0.0.1:5000"
+  MODEL_NAME: "cnc-wearpoint-multitask"
+  MODEL_ALIAS: "candidate"
+
+  SERVING_URL: "http://127.0.0.1:8001"
+  PREDICTION_MODEL_NAME: "cnc-wearpoint-multitask"
+  PREDICTION_API_ENABLED: "1"
+
+  AUTO_PREDICTION_ENABLED: "1"
+  AUTO_PREDICTION_ORIGIN: "https://localhost:9443"
+
+  MONITORING_INFERENCE_ENABLED: "0"
+  MONITORING_ALERT_WORKER_ENABLED: "0"
