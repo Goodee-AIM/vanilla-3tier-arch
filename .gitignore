@@ -1,0 +1,36 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# TLS certificates and private keys
+certs/*.key
+certs/*.crt
+
+# Local dataset and uploaded files
+data/storage/
+
+# Kubernetes and CLI binaries
+kind
+kubectl
+
+# Temporary editor files
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Node.js
+node_modules/
+dist/
+
+# Logs
+*.log
+*.bak
