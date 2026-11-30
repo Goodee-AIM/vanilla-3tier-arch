@@ -1,3 +1,4 @@
+
 # 1단계: React/Vite 운영 빌드
 FROM node:26.13.0-alpine3.24 AS build
 
@@ -19,3 +20,4 @@ COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 443
 
 CMD ["nginx", "-g", "daemon off;"]
+
