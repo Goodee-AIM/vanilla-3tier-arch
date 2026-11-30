@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serving
+  namespace: aim
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: serving
+
+  template:
+    metadata:
+      labels:
+        app: serving
+
+    spec:
+      containers:
+        - name: serving
+          image: localhost/aim/serving:v1
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8001
+
+          envFrom:
+            - configMapRef:
+                name: aim-config
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            periodSeconds: 10
+            failureThreshold: 60
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "2Gi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: serving
+  namespace: aim
+spec:
+  type: ClusterIP
+
+  selector:
+    app: serving
+
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001

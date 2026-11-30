@@ -1,0 +1,134 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aim-storage-data
+  namespace: aim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aim-manual-inputs
+  namespace: aim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: aim
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: api
+
+  template:
+    metadata:
+      labels:
+        app: api
+
+    spec:
+      containers:
+        - name: api
+          image: localhost/aim/api:v1
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8000
+
+          envFrom:
+            - configMapRef:
+                name: aim-config
+
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aim-secret
+                  key: db-password
+
+            - name: PREDICTION_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aim-secret
+                  key: prediction-token
+
+          volumeMounts:
+            - name: storage-data
+              mountPath: /data
+
+            - name: manual-inputs
+              mountPath: /manual-inputs
+
+            - name: db-ca
+              mountPath: /etc/mysql/certs
+              readOnly: true
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 60
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+
+      volumes:
+        - name: storage-data
+          persistentVolumeClaim:
+            claimName: aim-storage-data
+
+        - name: manual-inputs
+          persistentVolumeClaim:
+            claimName: aim-manual-inputs
+
+        - name: db-ca
+          configMap:
+            name: aim-db-ca
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: aim
+spec:
+  type: ClusterIP
+
+  selector:
+    app: api
+
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
