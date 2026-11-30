@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: aim-web-nginx
+  name: aim-nginx-config
   namespace: aim
 
 data:
@@ -30,7 +30,7 @@ data:
             limit_req zone=prediction burst=5 nodelay;
             limit_req_status 429;
 
-            proxy_pass http://api:8000;
+            proxy_pass http://fastapi:8000;
             proxy_set_header Host $http_host;
             proxy_set_header X-Forwarded-Proto $scheme;
 

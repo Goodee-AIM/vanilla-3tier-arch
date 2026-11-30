@@ -10,8 +10,8 @@ spec:
   restartPolicy: Always
 
   containers:
-    - name: db
-      image: localhost/aim/db:v1
+    - name: mysql
+      image: localhost/aim/mysql:v0.5
       imagePullPolicy: Never
 
       ports:
@@ -41,7 +41,7 @@ spec:
           mountPath: /var/lib/mysql
 
     - name: mlflow
-      image: localhost/aim/mlflow:v1
+      image: localhost/aim/mlflow:v0.5
       imagePullPolicy: Never
 
       ports:
@@ -50,8 +50,8 @@ spec:
       volumeMounts:
         - name: mlflow-data
           mountPath: /mlflow
-    - name: api
-      image: localhost/aim/api:v1
+    - name: fastapi
+      image: localhost/aim/fastapi:v0.5
       imagePullPolicy: Never
 
       ports:
@@ -79,12 +79,12 @@ spec:
           mountPath: /data
         - name: manual-inputs
           mountPath: /manual-inputs
-        - name: db-ca
+        - name: mysql-ca
           mountPath: /etc/mysql/certs
           readOnly: true
 
     - name: serving
-      image: localhost/aim/serving:v1
+      image: localhost/aim/serving:v0.5
       imagePullPolicy: Never
 
       ports:
@@ -98,15 +98,15 @@ spec:
         - name: MODEL_ALIAS
           value: candidate
 
-    - name: web
-      image: localhost/aim/web:v1
+    - name: nginx
+      image: localhost/aim/nginx:v0.5
       imagePullPolicy: Never
 
       ports:
         - containerPort: 443
 
       volumeMounts:
-        - name: web-tls
+        - name: nginx-tls
           mountPath: /etc/nginx/certs
           readOnly: true
 
@@ -127,13 +127,13 @@ spec:
       persistentVolumeClaim:
         claimName: aim-manual-inputs
 
-    - name: db-ca
+    - name: mysql-ca
       persistentVolumeClaim:
-        claimName: aim-db-ca
+        claimName: aim-mysql-ca
 
-    - name: web-tls
+    - name: nginx-tls
       persistentVolumeClaim:
-        claimName: aim-web-tls
+        claimName: aim-nginx-tls
 
 ---
 apiVersion: v1

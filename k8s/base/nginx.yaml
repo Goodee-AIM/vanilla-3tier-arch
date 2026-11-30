@@ -1,36 +1,36 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: web
+  name: nginx
   namespace: aim
 spec:
   replicas: 1
 
   selector:
     matchLabels:
-      app: web
+      app: nginx
 
   template:
     metadata:
       labels:
-        app: web
+        app: nginx
 
     spec:
       containers:
-        - name: web
-          image: localhost/aim/web:v1
+        - name: nginx
+          image: localhost/aim/nginx:v0.5
           imagePullPolicy: Never
 
           ports:
             - containerPort: 443
 
           volumeMounts:
-            - name: web-nginx
+            - name: nginx-config
               mountPath: /etc/nginx/conf.d/default.conf
               subPath: default.conf
               readOnly: true
 
-            - name: web-tls
+            - name: nginx-tls
               mountPath: /etc/nginx/certs
               readOnly: true
 
@@ -51,13 +51,13 @@ spec:
               memory: "256Mi"
 
       volumes:
-        - name: web-nginx
+        - name: nginx-config
           configMap:
-            name: aim-web-nginx
+            name: aim-nginx-config
 
-        - name: web-tls
+        - name: nginx-tls
           secret:
-            secretName: aim-web-tls
+            secretName: aim-nginx-tls
             items:
               - key: tls.crt
                 path: server.crt
@@ -68,13 +68,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: web
+  name: nginx
   namespace: aim
 spec:
   type: ClusterIP
 
   selector:
-    app: web
+    app: nginx
 
   ports:
     - name: https

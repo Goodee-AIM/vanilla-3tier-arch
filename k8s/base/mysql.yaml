@@ -37,7 +37,7 @@ spec:
 
       containers:
         - name: mysql
-          image: localhost/aim/db:v1
+          image: localhost/aim/mysql:v0.5
           imagePullPolicy: Never
 
           ports:

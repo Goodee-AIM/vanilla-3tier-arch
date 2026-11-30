@@ -1,0 +1,6 @@
+FROM docker.io/library/mysql:8.4
+
+COPY mysql/schema.sql \
+    /docker-entrypoint-initdb.d/01-schema.sql
+
+EXPOSE 3306

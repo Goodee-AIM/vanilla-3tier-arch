@@ -1,0 +1,10 @@
+.git
+.env
+.env.tmp.*
+.local/
+certs/
+checkpoints/
+models/
+**/__pycache__/
+**/node_modules/
+nginx/dist/

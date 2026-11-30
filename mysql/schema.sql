@@ -1,16 +1,11 @@
--- CNC WearPoint - baseline schema (2026-11-06)
--- Source: DBeaver MySQL 8.4.13 structure dump, 2026-11-06 12:20.
+-- CNC WearPoint - v0.5 consolidated schema (2026-11-30)
+-- Includes migrations 20261117 and 20261118 for fresh installations.
+-- MySQL entrypoint selects the database using MYSQL_DATABASE.
 -- 신규 빈 데이터베이스를 구성할 때 사용하는 SQL입니다.
 -- 기존 DB에 변경 내용을 반영하는 마이그레이션 SQL이 아닙니다.
 -- DROP TABLE / 데이터 INSERT / LOCK TABLES 명령은 포함하지 않습니다.
 
 SET NAMES utf8mb4;
-
-CREATE DATABASE IF NOT EXISTS `cnc_wearpoint`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_0900_ai_ci;
-
-USE `cnc_wearpoint`;
 
 -- 1. 공구 Set 정보와 가공 조건
 CREATE TABLE IF NOT EXISTS `tool_sets` (
@@ -36,13 +31,15 @@ CREATE TABLE IF NOT EXISTS `tool_sets` (
 -- 2. 이미지·센서의 측정 메타데이터
 CREATE TABLE IF NOT EXISTS `measurements` (
     `id` bigint unsigned NOT NULL AUTO_INCREMENT COMMENT '측정 기록을 구분하는 내부 기본키(PK)',
-    `set_id` bigint unsigned NOT NULL COMMENT '측정 기록이 속한 공구 Set의 ID',
+    `set_id` bigint unsigned DEFAULT NULL COMMENT '측정 기록이 속한 공구 Set의 ID',
+    `source_type` enum('dataset','upload') NOT NULL DEFAULT 'dataset' COMMENT '데이터 출처: dataset=기존 데이터셋, upload=사용자 업로드',
     `measurement_key` varchar(191) NOT NULL COMMENT '이미지와 센서 자료를 하나의 측정 기록으로 관리하기 위한 고유 식별값',
     `image_name` varchar(255) DEFAULT NULL COMMENT '원본 이미지 파일명',
     `image_path` text COMMENT '원본 이미지 파일의 상대경로',
     `processed_image_path` text COMMENT '전처리된 이미지 파일의 상대경로',
     `sensor_name` varchar(255) DEFAULT NULL COMMENT '원본 센서 파일명',
     `sensor_path` text COMMENT '원본 센서 파일의 상대경로(CSV 등)',
+    `input_issue_reason` varchar(255) DEFAULT NULL COMMENT '이미지 또는 센서 입력 누락/미등록 사유',
     `processed_sensor_path` text COMMENT '전처리된 센서 파일의 상대경로',
     `image_id` int unsigned DEFAULT NULL COMMENT 'MATWI labels.csv의 ImageID',
     `sensor_id` int unsigned DEFAULT NULL COMMENT 'MATWI labels.csv의 SensorID',
@@ -50,12 +47,15 @@ CREATE TABLE IF NOT EXISTS `measurements` (
     `sensor_started_at` datetime(6) DEFAULT NULL COMMENT '원본 센서 측정 시작 시각',
     `sensor_ended_at` datetime(6) DEFAULT NULL COMMENT '원본 센서 측정 종료 시각',
     `status` enum('waiting_input','ready','predicting','completed','failed') NOT NULL DEFAULT 'waiting_input' COMMENT '측정 자료의 처리 상태',
+    `prediction_claim_id` char(32) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'UUID of the active prediction attempt (fencing token)',
+    `prediction_started_at` datetime(6) DEFAULT NULL COMMENT 'DB time when current prediction attempt was claimed',
     `error_message` text COMMENT '측정 자료 처리 중 발생한 오류 메시지',
     `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '측정 기록이 DB에 생성된 시각',
     `updated_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '측정 기록이 DB에서 마지막으로 수정된 시각',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_measurements_key` (`set_id`,`measurement_key`),
     KEY `idx_measurements_set_time` (`set_id`,`created_at`),
+    KEY `idx_measurements_claim_age` (`status`,`prediction_started_at`),
     CONSTRAINT `fk_measurements_set` FOREIGN KEY (`set_id`) REFERENCES `tool_sets` (`set_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
   COMMENT='공구 Set별 이미지와 센서 데이터를 하나의 측정 기록으로 연결하고 원본 및 전처리 파일 정보를 관리하는 테이블';
@@ -82,8 +82,8 @@ CREATE TABLE IF NOT EXISTS `predictions` (
     `predicted_type` varchar(100) DEFAULT NULL COMMENT 'AI 모델이 예측한 공구 마모 유형',
     `model_name` varchar(100) NOT NULL COMMENT '예측에 사용한 AI 모델의 이름(MLflow 등록 모델명)',
     `model_version` varchar(100) NOT NULL COMMENT '예측에 사용한 AI 모델의 버전(MLflow 등록 모델의 고정 버전 번호)',
-    `warning_threshold_um` decimal(12,5) NOT NULL DEFAULT 50.00000 COMMENT '경고 상태 판정에 사용한 마모량 임계값(단위 µm)',
-    `danger_threshold_um` decimal(12,5) NOT NULL DEFAULT 90.00000 COMMENT '위험 상태 판정에 사용한 마모량 임계값(단위 µm)',
+    `warning_threshold_um` decimal(12,5) NOT NULL DEFAULT 150.00000 COMMENT '경고 상태 판정에 사용한 마모량 임계값(단위 µm)',
+    `danger_threshold_um` decimal(12,5) NOT NULL DEFAULT 200.00000 COMMENT '위험 상태 판정에 사용한 마모량 임계값(단위 µm)',
     `status` enum('normal','warning','danger') NOT NULL COMMENT '예측 마모량과 임계값을 기준으로 판정한 상태(normal, warning, danger)',
     `predicted_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT 'AI 모델의 예측 결과가 DB에 기록된 시각',
     PRIMARY KEY (`id`),
@@ -114,8 +114,6 @@ CREATE TABLE IF NOT EXISTS `alerts` (
     CONSTRAINT `fk_alerts_prediction` FOREIGN KEY (`prediction_id`) REFERENCES `predictions` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
   COMMENT='AI 예측 결과에 따라 발생한 공통 경고·위험 알림과 상세 확인 이력을 관리하는 테이블';
-
-SHOW TABLES;
 
 -- 공통 모니터링 재생 상태 (UTC)
 CREATE TABLE IF NOT EXISTS `monitoring_state` (
@@ -271,3 +269,6 @@ CREATE TABLE IF NOT EXISTS `monitoring_playback_gates` (
   CONSTRAINT `chk_gate_cycle` CHECK (`cycle_number` >= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
   COMMENT='공통 재생에서 Set별 센서 재생·AI 결과 대기·3초 표시 단계';
+
+SHOW TABLES;
+

@@ -2,16 +2,16 @@ FROM docker.io/library/node:26.13.0-alpine3.24 AS build
 
 WORKDIR /app
 
-COPY web/package.json web/package-lock.json ./
+COPY nginx/package.json nginx/package-lock.json ./
 RUN npm ci
 
-COPY web/ ./
+COPY nginx/ ./
 RUN npm run build
 
 FROM docker.io/library/nginx:stable-alpine3.24-slim
 
 COPY --from=build /app/dist /usr/share/nginx/html
-COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 443
 

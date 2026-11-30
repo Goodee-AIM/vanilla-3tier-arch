@@ -6,9 +6,9 @@ namespace: aim
 resources:
   - namespace.yaml
   - config.yaml
-  - db.yaml
+  - mysql.yaml
   - mlflow.yaml
   - serving.yaml
-  - api.yaml
-  - web-nginx.yaml
-  - web.yaml
+  - fastapi.yaml
+  - nginx-config.yaml
+  - nginx.yaml

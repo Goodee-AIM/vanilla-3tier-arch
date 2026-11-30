@@ -5,10 +5,10 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-COPY api/requirements.txt .
+COPY fastapi/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY api/app/ ./app/
+COPY fastapi/app/ ./app/
 
 EXPOSE 8000
 

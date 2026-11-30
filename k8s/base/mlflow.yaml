@@ -34,7 +34,7 @@ spec:
     spec:
       containers:
         - name: mlflow
-          image: localhost/aim/mlflow:v1
+          image: localhost/aim/mlflow:v0.5
           imagePullPolicy: Never
 
           ports:
