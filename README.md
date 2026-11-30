@@ -18,7 +18,7 @@ vi .env
 다음 환경변수를 설정합니다.
 
 ```env
-# MySQL
+# MySQL(database)
 MYSQL_ROOT_PASSWORD=your_mysql_root_password
 DB_NAME=cnc_wearpoint
 DB_USER=cnc_user
@@ -27,29 +27,39 @@ DB_HOST=mysql
 DB_PORT=3306
 DB_SSL_ENABLED=0
 
-# Storage
+# Storage(app)
 STORAGE_BACKEND=local
 LOCAL_STORAGE_ROOT=/app/storage
 
-# AI Serving
+# AI Serving(app)
 SERVING_URL=http://cnc-wearpoint-serving:8001
 PREDICTION_MODEL_NAME=cnc-wearpoint-multitask
 
-# Prediction API
+# Prediction API(mlflow)
 PREDICTION_API_ENABLED=1
 PREDICTION_API_TOKEN=your_prediction_api_token
 PREDICTION_OPERATOR_USERNAME=admin
 PREDICTION_OPERATOR_PASSWORD_HASH=your_password_hash
 PREDICTION_SESSION_SECRET=your_session_secret
 
-# Automatic Prediction
+# Automatic Prediction(mlflow)
 AUTO_PREDICTION_ENABLED=1
 AUTO_PREDICTION_ORIGIN=https://localhost:8443
 PREDICTION_BROWSER_ORIGIN=https://localhost:8443
 CORS_ORIGINS=https://localhost:8443
 
-# Monitoring
+# Monitoring(mlflow)
 MONITORING_ALERT_WORKER_ENABLED=1
+
+# Automatic Prediction(mlflow)
+AUTO_PREDICTION_ENABLED=1
+AUTO_PREDICTION_ORIGIN=https://localhost:8443
+
+# Application(serve)
+CORS_ORIGINS=https://localhost:8443
+MONITORING_ALERT_WORKER_ENABLED=1
+MLFLOW_TRACKING_URI=http://mlflow:5000
+
 ```
 
 `MYSQL_ROOT_PASSWORD`, `DB_PASSWORD`, 토큰 및 Secret은 안전한 값으로 변경해야 합니다.
