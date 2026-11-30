@@ -9,7 +9,7 @@ certs/*.crt
 
 # Local dataset and uploaded files
 data/storage/
-
+data/mlflow/
 # Kubernetes and CLI binaries
 kind
 kubectl

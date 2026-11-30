@@ -18,3 +18,4 @@ fastapi
 uvicorn
 python-multipart
 
+mlflow==3.18.0

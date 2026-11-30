@@ -5,19 +5,31 @@ import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import mlflow
+import pandas as pd
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from PIL import Image
 
-from inference import load_model, predict_record
 
-
-MODEL_PATH = Path(
-    os.getenv("MODEL_PATH", "/models/model.pth")
-)
+# =========================================================
+# 1. Configuration
+# =========================================================
 
 MODEL_NAME = os.getenv(
     "MODEL_NAME",
     "cnc-wearpoint-multitask",
+)
+
+MODEL_VERSION = os.getenv("MODEL_VERSION", "1")
+
+MLFLOW_TRACKING_URI = os.getenv(
+    "MLFLOW_TRACKING_URI",
+    "http://mlflow:5000",
+)
+
+MODEL_URI = os.getenv(
+    "MODEL_URI",
+    f"models:/{MODEL_NAME}/{MODEL_VERSION}",
 )
 
 WARNING_THRESHOLD = 150.0
@@ -33,8 +45,11 @@ INFERENCE_BATCH_SIZE = int(
 logger = logging.getLogger("uvicorn.error")
 
 model = None
-checkpoint = None
 
+
+# =========================================================
+# 2. Image preprocessing configuration
+# =========================================================
 
 def determine_crop(image_path: Path) -> tuple[int, int, int, int]:
     with Image.open(image_path) as image:
@@ -54,6 +69,10 @@ def determine_crop(image_path: Path) -> tuple[int, int, int, int]:
     return FIXED_CROP
 
 
+# =========================================================
+# 3. Prediction status
+# =========================================================
+
 def determine_status(wear: float) -> str:
     if wear >= DANGER_THRESHOLD:
         return "danger"
@@ -64,31 +83,34 @@ def determine_status(wear: float) -> str:
     return "normal"
 
 
+# =========================================================
+# 4. MLflow Model Loading
+# =========================================================
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global model, checkpoint
+    global model
 
-    if not MODEL_PATH.is_file():
-        raise RuntimeError(
-            f"Model checkpoint not found: {MODEL_PATH}"
-        )
+    mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 
-    model, checkpoint = load_model(
-        MODEL_PATH,
-        device="cpu",
-    )
+    logger.info("MLflow Tracking URI: %s", MLFLOW_TRACKING_URI)
+    logger.info("Loading model from Registry: %s", MODEL_URI)
+
+    model = mlflow.pyfunc.load_model(MODEL_URI)
 
     logger.info(
-        "Loaded local model: %s (epoch=%s)",
-        MODEL_PATH,
-        checkpoint["epoch"],
+        "MLflow model loaded successfully: %s",
+        MODEL_URI,
     )
 
     yield
 
     model = None
-    checkpoint = None
 
+
+# =========================================================
+# 5. FastAPI Application
+# =========================================================
 
 app = FastAPI(
     title="CNC WearPoint Inference Service",
@@ -96,28 +118,32 @@ app = FastAPI(
 )
 
 
+# =========================================================
+# 6. Health Check
+# =========================================================
+
 @app.get("/health")
 def get_health():
     return {
         "status": "ok",
         "model_name": MODEL_NAME,
-        "model_path": str(MODEL_PATH),
-        "model_version": "local",
-        "model_epoch": (
-            int(checkpoint["epoch"])
-            if checkpoint is not None
-            else None
-        ),
+        "model_version": MODEL_VERSION,
+        "model_uri": MODEL_URI,
+        "mlflow_tracking_uri": MLFLOW_TRACKING_URI,
         "model_loaded": model is not None,
     }
 
+
+# =========================================================
+# 7. Prediction API
+# =========================================================
 
 @app.post("/predictions")
 async def create_prediction(
     image: UploadFile = File(...),
     sensor_csv: UploadFile = File(...),
 ):
-    if model is None or checkpoint is None:
+    if model is None:
         raise HTTPException(
             status_code=503,
             detail="Model is not loaded.",
@@ -146,6 +172,7 @@ async def create_prediction(
     with tempfile.TemporaryDirectory(
         prefix="cnc-wearpoint-"
     ) as temp_dir:
+
         temp_dir = Path(temp_dir)
 
         image_path = temp_dir / f"image{image_suffix}"
@@ -157,14 +184,20 @@ async def create_prediction(
         try:
             crop = determine_crop(image_path)
 
-            result = predict_record(
-                model=model,
-                checkpoint=checkpoint,
-                image_path=image_path,
-                sensor_path=sensor_path,
-                crop=crop,
-                batch_size=INFERENCE_BATCH_SIZE,
-            )
+            model_input = pd.DataFrame([
+                {
+                    "image_path": str(image_path),
+                    "sensor_path": str(sensor_path),
+                    "crop_left": crop[0],
+                    "crop_top": crop[1],
+                    "crop_right": crop[2],
+                    "crop_bottom": crop[3],
+                }
+            ])
+
+            prediction_df = model.predict(model_input)
+
+            result = prediction_df.iloc[0]
 
             predicted_wear = float(
                 result["predicted_wear_um"]
@@ -180,7 +213,7 @@ async def create_prediction(
                 ),
                 "status": determine_status(predicted_wear),
                 "model_name": MODEL_NAME,
-                "model_version": "local",
+                "model_version": MODEL_VERSION,
                 "model_epoch": int(result["epoch"]),
                 "window_count": int(result["window_count"]),
                 "sampling_hz": float(result["sampling_hz"]),

@@ -3,7 +3,7 @@ services:
   mysql:
     build:
       context: ./database
-      dockerfile: Containerfile  
+      dockerfile: Containerfile.db  
     container_name: cnc-wearpoint-mysql
     restart: unless-stopped
     environment:
@@ -23,19 +23,24 @@ services:
       retries: 10
       start_period: 30s
 
+  
   # 2. AI Model Serving
   cnc-wearpoint-serving:
     build:
       context: ./backend/ml/serving
-      dockerfile: Containerfile
+      dockerfile: Containerfile.serving
     container_name: cnc-wearpoint-serving
     restart: unless-stopped
     environment:
-      MODEL_PATH: /models/model.pth
-    volumes:
-      - ./ai/model/model.pth:/models/model.pth:ro,Z
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_NAME: cnc-wearpoint-multitask
+      MODEL_VERSION: "1"
+      INFERENCE_BATCH_SIZE: "32"
     expose:
       - "8001"
+    depends_on:
+      mlflow:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
@@ -45,13 +50,15 @@ services:
       interval: 15s
       timeout: 10s
       retries: 10
-      start_period: 90s
+      start_period: 120s
+
+
 
   # 3. FastAPI Backend
   backend:
     build:
       context: ./backend
-      dockerfile: Containerfile
+      dockerfile: Containerfile.app
     container_name: cnc-wearpoint-backend
     restart: unless-stopped
     env_file:
@@ -88,7 +95,7 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Containerfile
+      dockerfile: Containerfile.frontend
     container_name: cnc-wearpoint-frontend
     restart: unless-stopped
     ports:
@@ -99,6 +106,26 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+  mlflow:
+    build:
+      context: ./mlflow
+      dockerfile: Containerfile.mlflow
+    container_name: cnc-wearpoint-mlflow
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - ./data/mlflow:/mlflow:Z
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
 
 volumes:
   mysql_data:
