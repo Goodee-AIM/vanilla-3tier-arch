@@ -513,7 +513,7 @@ setPosition(value => Math.min(totalDuration, value + delta * PLAYBACK_RATE));
       const sensorUrl = URL.createObjectURL(sensor);
       blobUrls.current.add(imageUrl); blobUrls.current.add(sensorUrl);
       record = {
-        id: `browser-${crypto.randomUUID()}`,
+        id: `browser-${Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')}`,
         image_name: image.name,
         sensor_name: sensor.name,
         image_url: imageUrl,

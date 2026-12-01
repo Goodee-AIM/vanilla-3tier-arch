@@ -37,9 +37,9 @@ def _authorize_auto_prediction(request: Request) -> None:
     origin = os.getenv("AUTO_PREDICTION_ORIGIN", "")
     parsed = urlsplit(origin)
     if (
-        parsed.scheme != "https"
+        parsed.scheme not in ("http", "https")
         or not parsed.netloc
-        or origin != f"https://{parsed.netloc}"
+        or origin != f"{parsed.scheme}://{parsed.netloc}"
     ):
         raise HTTPException(503, "Automatic prediction origin is not configured")
 

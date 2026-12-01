@@ -69,6 +69,7 @@ def get_connection():
         ),
         charset="utf8mb4",
         connection_timeout=5,
+        auth_plugin="caching_sha2_password",
         **ssl_options,
     )
 
