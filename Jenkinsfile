@@ -12,7 +12,7 @@ def images = [
 
 pipeline {
     agent {
-        label "${env.CHANGE_ID || (env.BRANCH_NAME && env.BRANCH_NAME != 'main') ? 'buildah' : (params.BUILD_NODE ?: 'built-in')}"
+        label 'buildah'
     }
 
     options {
