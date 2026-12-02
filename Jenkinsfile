@@ -18,7 +18,7 @@ pipeline {
     options {
         skipDefaultCheckout()
         disableConcurrentBuilds()
-        timeout(time: 45, unit: 'MINUTES')
+        timeout(time: 120, unit: 'MINUTES')
     }
 
     parameters {
@@ -101,7 +101,7 @@ pipeline {
                                 withEnv(["IMAGE_NAME=${image.name}", "BUILD_FILE=${image.file}"]) {
                                     sh '''
                                         set -eu
-                                        buildah build --format oci \\
+                                        buildah build --layers --format oci \\
                                             --file "./$BUILD_FILE" \\
                                             --tag "localhost/ci-$ZOT_PREFIX/$IMAGE_NAME:$IMAGE_TAG" \\
                                             .
