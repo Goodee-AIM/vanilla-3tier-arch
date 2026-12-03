@@ -41,7 +41,7 @@ spec:
           mountPath: /var/lib/mysql
 
     - name: mlflow
-      image: localhost/aim/mlflow:v0.5
+      image: localhost/aim/mlflow:v0.5.1
       imagePullPolicy: Never
 
       ports:
@@ -84,7 +84,7 @@ spec:
           readOnly: true
 
     - name: serving
-      image: localhost/aim/serving:v0.5
+      image: localhost/aim/serving:v0.5.1
       imagePullPolicy: Never
 
       ports:
@@ -96,7 +96,7 @@ spec:
         - name: MODEL_NAME
           value: cnc-wearpoint-multitask
         - name: MODEL_ALIAS
-          value: candidate
+          value: onnx-candidate
 
     - name: nginx
       image: localhost/aim/nginx:v0.5

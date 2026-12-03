@@ -1,0 +1,16 @@
+{
+    "epoch": 10,
+    "image_size": [
+        224,
+        224
+    ],
+    "window_size": 512,
+    "sensor_channel": "force_y",
+    "use_hampel": true,
+    "hampel_window_size": 21,
+    "hampel_n_sigmas": 4.0,
+    "rms_window_ms": 100.0,
+    "fy_mean": 0.13089290457334934,
+    "fy_std": 0.16813944336890072,
+    "cls_threshold": 0.5
+}

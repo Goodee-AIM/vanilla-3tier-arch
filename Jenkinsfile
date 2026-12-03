@@ -12,13 +12,13 @@ def images = [
 
 pipeline {
     agent {
-        label "${env.CHANGE_ID || (env.BRANCH_NAME && env.BRANCH_NAME != 'main') ? 'buildah' : (params.BUILD_NODE ?: 'built-in')}"
+        label 'buildah'
     }
 
     options {
         skipDefaultCheckout()
         disableConcurrentBuilds()
-        timeout(time: 45, unit: 'MINUTES')
+        timeout(time: 120, unit: 'MINUTES')
     }
 
     parameters {
@@ -102,6 +102,7 @@ pipeline {
                                     sh '''
                                         set -eu
                                         buildah build --format oci \\
+                                            --layers \\
                                             --file "./$BUILD_FILE" \\
                                             --tag "localhost/ci-$ZOT_PREFIX/$IMAGE_NAME:$IMAGE_TAG" \\
                                             .
@@ -116,7 +117,10 @@ pipeline {
 
         stage('Push images to Zot') {
             when {
-                expression { !env.CHANGE_ID && (!env.BRANCH_NAME || env.BRANCH_NAME == 'main') }
+                expression {
+                    !env.CHANGE_ID &&
+                    (!env.BRANCH_NAME || env.BRANCH_NAME == sourceBranch)
+                }
             }
             steps {
                 script {

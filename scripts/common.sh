@@ -26,7 +26,7 @@ read_config() {
         [[ $line == *=* ]] || die "Invalid environment file: $1"
         key=${line%%=*}; value=${line#*=}
         case "$key" in
-            IMAGE_PREFIX|IMAGE_TAG|NETWORK_NAME|NETWORK_SUBNET|NETWORK_GATEWAY|REUSE_EXISTING_VOLUMES|BIND_ADDRESS|NGINX_PORT|FASTAPI_PORT|SERVING_PORT|MLFLOW_PORT|DB_HOST|DB_PORT|DB_NAME|DB_USER|DB_PASSWORD|MYSQL_ROOT_PASSWORD|DB_SSL_ENABLED|DB_SSL_CA|STORAGE_BACKEND|LOCAL_STORAGE_ROOT|MANUAL_INPUT_ROOT|MANUAL_INPUT_QUOTA_MB|MLFLOW_TRACKING_URI|MODEL_NAME|MODEL_ALIAS|MODEL_CHECKPOINT|AUTO_REGISTER_MODEL|SERVING_URL|PREDICTION_MODEL_NAME|PREDICTION_API_ENABLED|PREDICTION_API_TOKEN|AUTO_PREDICTION_ENABLED|AUTO_PREDICTION_ORIGIN|MONITORING_INFERENCE_ENABLED|MONITORING_ALERT_WORKER_ENABLED|HISTORICAL_REINFER_ENABLED)
+            IMAGE_PREFIX|IMAGE_TAG|NETWORK_NAME|NETWORK_SUBNET|NETWORK_GATEWAY|REUSE_EXISTING_VOLUMES|BIND_ADDRESS|NGINX_PORT|FASTAPI_PORT|SERVING_PORT|MLFLOW_PORT|DB_HOST|DB_PORT|DB_NAME|DB_USER|DB_PASSWORD|MYSQL_ROOT_PASSWORD|DB_SSL_ENABLED|DB_SSL_CA|STORAGE_BACKEND|LOCAL_STORAGE_ROOT|MANUAL_INPUT_ROOT|MANUAL_INPUT_QUOTA_MB|MLFLOW_TRACKING_URI|MODEL_NAME|MODEL_ALIAS|MODEL_BUNDLE_DIR|AUTO_REGISTER_MODEL|SERVING_URL|PREDICTION_MODEL_NAME|PREDICTION_API_ENABLED|PREDICTION_API_TOKEN|AUTO_PREDICTION_ENABLED|AUTO_PREDICTION_ORIGIN|MONITORING_INFERENCE_ENABLED|MONITORING_ALERT_WORKER_ENABLED|HISTORICAL_REINFER_ENABLED)
                 printf -v "$key" '%s' "$value"
                 ;;
             *) die "Unknown setting: $key (in $1)" ;;
@@ -106,3 +106,15 @@ mlflow_check() { curl --noproxy '*' -fsS --max-time 5 "http://127.0.0.1:$MLFLOW_
 serving_check() { curl --noproxy '*' -fsS --max-time 5 "http://127.0.0.1:$SERVING_PORT/health" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("model_loaded") is True else 1)'; }
 fastapi_check() { curl --noproxy '*' -fsS --max-time 5 "http://127.0.0.1:$FASTAPI_PORT/api/sets"; }
 nginx_check() { curl --noproxy '*' -fsS --max-time 10 --cacert .local/web-tls/server.crt --resolve "localhost:$NGINX_PORT:127.0.0.1" "https://localhost:$NGINX_PORT/api/sets"; }
+check_model_bundle() {
+    local filename
+
+    for filename in \
+        image_encoder.onnx \
+        sensor_fusion.onnx \
+        metadata.json
+    do
+        [[ -s "$MODEL_BUNDLE_DIR/$filename" ]] || \
+            die "Missing model file: $MODEL_BUNDLE_DIR/$filename"
+    done
+}

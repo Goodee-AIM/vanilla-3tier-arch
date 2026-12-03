@@ -11,7 +11,7 @@ check_containers
 bash scripts/init.sh
 load_config
 if [[ $AUTO_REGISTER_MODEL == 1 ]]; then
-    [[ -s $MODEL_CHECKPOINT ]] || die "Missing bundled model: $MODEL_CHECKPOINT"
+    check_model_bundle
 fi
 bash scripts/build.sh
 bash scripts/start.sh

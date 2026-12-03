@@ -1,13 +1,26 @@
-FROM ghcr.io/mlflow/mlflow:v3.18.0
+FROM docker.io/library/python:3.11-slim
 
 WORKDIR /mlflow
 
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN python -m pip install --no-cache-dir \
+    mlflow==3.18.0 \
+    "PyMySQL[rsa]" \
+    boto3
+
+ENV MLFLOW_BACKEND_STORE_URI=sqlite:////mlflow/mlflow.db
+ENV MLFLOW_ARTIFACTS_DESTINATION=/mlflow/artifacts
+ENV MLFLOW_SERVER_ALLOWED_HOSTS=mlflow:5000,localhost:5000,127.0.0.1:5000
+
 EXPOSE 5000
 
-CMD ["mlflow", "server", \
-     "--host", "0.0.0.0", \
-     "--port", "5000", \
-     "--backend-store-uri", "sqlite:////mlflow/mlflow.db", \
-     "--serve-artifacts", \
-     "--artifacts-destination", "/mlflow/artifacts", \
-     "--allowed-hosts", "mlflow:5000,localhost:5000,127.0.0.1:5000"]
+CMD ["sh", "-c", "exec mlflow server \
+    --host 0.0.0.0 \
+    --port 5000 \
+    --backend-store-uri \"$MLFLOW_BACKEND_STORE_URI\" \
+    --serve-artifacts \
+    --artifacts-destination \"$MLFLOW_ARTIFACTS_DESTINATION\" \
+    --allowed-hosts \"$MLFLOW_SERVER_ALLOWED_HOSTS\""]

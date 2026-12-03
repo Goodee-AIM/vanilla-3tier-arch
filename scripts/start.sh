@@ -16,7 +16,7 @@ for name in "${SERVICES[@]}"; do
     podman image exists "$(image "$name")" || die "Missing image: $(image "$name"). Run build.sh."
 done
 if [[ $AUTO_REGISTER_MODEL == 1 ]]; then
-    [[ -s $MODEL_CHECKPOINT ]] || die "Missing bundled model: $MODEL_CHECKPOINT"
+    check_model_bundle
 fi
 
 # Never remove networks/volumes or silently adopt another deployment's data.
