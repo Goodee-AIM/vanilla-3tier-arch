@@ -34,6 +34,8 @@ pipeline {
         ZOT_HOST = 'kang-zot.lab.terminal-lab.kr'
         ZOT_PREFIX = 'aim'
         KUBE_NAMESPACE = 'dev'
+        BUILDAH = '/home/jenkins/agent/buildah-overlay/buildah.sh'
+        BUILDAH_ISOLATION = 'chroot'
     }
 
     stages {
@@ -46,8 +48,8 @@ pipeline {
                         echo 'Buildah is required on the selected Linux node.' >&2
                         exit 1
                     fi
-                    buildah version
-                    buildah info >/dev/null
+                    "$BUILDAH" version
+                    "$BUILDAH" info >/dev/null
                 '''
             }
         }
@@ -101,7 +103,7 @@ pipeline {
                                 withEnv(["IMAGE_NAME=${image.name}", "BUILD_FILE=${image.file}"]) {
                                     sh '''
                                         set -eu
-                                        buildah build --format oci \\
+                                        "$BUILDAH" build --format oci \\
                                             --layers \\
                                             --file "./$BUILD_FILE" \\
                                             --tag "localhost/ci-$ZOT_PREFIX/$IMAGE_NAME:$IMAGE_TAG" \\
@@ -138,7 +140,7 @@ pipeline {
                                     printf '{"auths":{}}\\n' > "$auth_file"
 
                                     if [ -n "${ZOT_USER:-}" ]; then
-                                        printf '%s\\n' "$ZOT_PASSWORD" | buildah login \\
+                                        printf '%s\\n' "$ZOT_PASSWORD" | "$BUILDAH" login \\
                                             --authfile "$auth_file" --tls-verify=true \\
                                             --username "$ZOT_USER" --password-stdin "$ZOT_HOST"
                                     fi
@@ -148,7 +150,7 @@ pipeline {
                                     for name in $IMAGE_NAMES; do
                                         repository="$ZOT_HOST/$ZOT_PREFIX/$name"
                                         tagged="$repository:$IMAGE_TAG"
-                                        buildah push --tls-verify=true --authfile "$auth_file" \\
+                                        "$BUILDAH" push --tls-verify=true --authfile "$auth_file" \\
                                             --digestfile "$auth_dir/digest" \\
                                             "localhost/ci-$ZOT_PREFIX/$name:$IMAGE_TAG" \\
                                             "docker://$tagged"
@@ -229,8 +231,8 @@ pipeline {
                         sh '''
                             for name in $IMAGE_NAMES; do
                                 image="localhost/ci-$ZOT_PREFIX/$name:$IMAGE_TAG"
-                                if buildah inspect --type image "$image" >/dev/null 2>&1; then
-                                    buildah rmi "$image" || printf 'Could not remove %s\\n' "$image" >&2
+                                if "$BUILDAH" inspect --type image "$image" >/dev/null 2>&1; then
+                                    "$BUILDAH" rmi "$image" || printf 'Could not remove %s\\n' "$image" >&2
                                 fi
                             done
                         '''
