@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Pod
 
 metadata:
-  name: aim-pod
+  name: pod-vanilla
   labels:
     app: aim
 
@@ -10,12 +10,14 @@ spec:
   restartPolicy: Always
 
   containers:
-    - name: mysql
-      image: localhost/aim/mysql:v0.5
-      imagePullPolicy: Never
 
-      ports:
-        - containerPort: 3306
+    # ============================
+    # Data Tier
+    # ============================
+
+    - name: mysql
+      image: kang-zot.lab.terminal-lab.kr/aim/mysql:v0.5
+      imagePullPolicy: IfNotPresent
 
       env:
         - name: MYSQL_DATABASE
@@ -40,26 +42,59 @@ spec:
         - name: mysql-data
           mountPath: /var/lib/mysql
 
+    # ============================
+    # MLflow
+    # ============================
+
     - name: mlflow
-      image: localhost/aim/mlflow:v0.5.1
-      imagePullPolicy: Never
+      image: kang-zot.lab.terminal-lab.kr/aim/mlflow:v0.5.1
+      imagePullPolicy: IfNotPresent
 
       ports:
         - containerPort: 5000
+          hostPort: 5000
+          hostIP: "127.0.0.1"
 
-      volumeMounts:
-        - name: mlflow-data
-          mountPath: /mlflow
+      envFrom:
+        - configMapRef:
+            name: aim-mlflow-config
+        - secretRef:
+            name: aim-mlflow-secret
+
+    # ============================
+    # Middle Tier - Serving
+    # ============================
+
+    - name: serving
+      image: kang-zot.lab.terminal-lab.kr/aim/serving:v0.5.1
+      imagePullPolicy: IfNotPresent
+
+      env:
+        - name: MLFLOW_TRACKING_URI
+          value: "http://127.0.0.1:5000"
+
+        - name: MODEL_NAME
+          value: cnc-wearpoint-multitask
+
+        - name: MODEL_ALIAS
+          value: onnx-candidate
+
+        - name: INFERENCE_BATCH_SIZE
+          value: "32"
+
+    # ============================
+    # Middle Tier - FastAPI
+    # ============================
+
     - name: fastapi
-      image: localhost/aim/fastapi:v0.5
-      imagePullPolicy: Never
-
-      ports:
-        - containerPort: 8000
+      image: kang-zot.lab.terminal-lab.kr/aim/fastapi:v0.5
+      imagePullPolicy: IfNotPresent
 
       envFrom:
         - configMapRef:
             name: aim-config
+        - secretRef:
+            name: aim-storage-secret
 
       env:
         - name: DB_PASSWORD
@@ -75,86 +110,37 @@ spec:
               key: prediction-token
 
       volumeMounts:
-        - name: storage-data
-          mountPath: /data
         - name: manual-inputs
           mountPath: /manual-inputs
+
         - name: mysql-ca
-          mountPath: /etc/mysql/certs
+          mountPath: /etc/mysql/certs/ca.pem
           readOnly: true
 
-    - name: serving
-      image: localhost/aim/serving:v0.5.1
-      imagePullPolicy: Never
-
-      ports:
-        - containerPort: 8001
-
-      env:
-        - name: MLFLOW_TRACKING_URI
-          value: "http://127.0.0.1:5000"
-        - name: MODEL_NAME
-          value: cnc-wearpoint-multitask
-        - name: MODEL_ALIAS
-          value: onnx-candidate
+    # ============================
+    # Web Tier
+    # ============================
 
     - name: nginx
-      image: localhost/aim/nginx:v0.5
-      imagePullPolicy: Never
+      image: kang-zot.lab.terminal-lab.kr/aim/nginx:v0.5
+      imagePullPolicy: IfNotPresent
 
       ports:
-        - containerPort: 443
-
-      volumeMounts:
-        - name: nginx-tls
-          mountPath: /etc/nginx/certs
-          readOnly: true
+        - containerPort: 80
+          hostPort: 8080
+          hostIP: "0.0.0.0"
 
   volumes:
+
     - name: mysql-data
       persistentVolumeClaim:
-        claimName: aim-mysql-data
-
-    - name: mlflow-data
-      persistentVolumeClaim:
-        claimName: aim-mlflow-data
-
-    - name: storage-data
-      persistentVolumeClaim:
-        claimName: aim-storage-data
+        claimName: aim-dev-mysql-data
 
     - name: manual-inputs
       persistentVolumeClaim:
-        claimName: aim-manual-inputs
+        claimName: aim-dev-manual-inputs
 
     - name: mysql-ca
-      persistentVolumeClaim:
-        claimName: aim-mysql-ca
-
-    - name: nginx-tls
-      persistentVolumeClaim:
-        claimName: aim-nginx-tls
-
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: aim-mysql-data
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 2Gi
-
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: aim-mlflow-data
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 2Gi
+      hostPath:
+        path: "__MYSQL_CA_PATH__"
+        type: File

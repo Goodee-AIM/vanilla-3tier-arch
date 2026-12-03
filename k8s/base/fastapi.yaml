@@ -1,22 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: aim-storage-data
-  namespace: aim
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 2Gi
-
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
   name: aim-manual-inputs
   namespace: aim
 spec:
+  storageClassName: standard
   accessModes:
     - ReadWriteOnce
   resources:
@@ -47,8 +35,8 @@ spec:
     spec:
       containers:
         - name: fastapi
-          image: localhost/aim/fastapi:v0.5
-          imagePullPolicy: Never
+          image: kang-zot.lab.terminal-lab.kr/aim/fastapi:v0.5
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 8000
@@ -56,6 +44,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: aim-config
+            - secretRef:
+                name: aim-storage-secret
 
           env:
             - name: DB_PASSWORD
@@ -71,9 +61,6 @@ spec:
                   key: prediction-token
 
           volumeMounts:
-            - name: storage-data
-              mountPath: /data
-
             - name: manual-inputs
               mountPath: /manual-inputs
 
@@ -104,10 +91,6 @@ spec:
               memory: "1Gi"
 
       volumes:
-        - name: storage-data
-          persistentVolumeClaim:
-            claimName: aim-storage-data
-
         - name: manual-inputs
           persistentVolumeClaim:
             claimName: aim-manual-inputs
@@ -124,10 +107,8 @@ metadata:
   namespace: aim
 spec:
   type: ClusterIP
-
   selector:
     app: fastapi
-
   ports:
     - name: http
       port: 8000

@@ -18,8 +18,8 @@ spec:
     spec:
       containers:
         - name: serving
-          image: localhost/aim/serving:v0.5.1
-          imagePullPolicy: Never
+          image: kang-zot.lab.terminal-lab.kr/aim/serving:v0.5.1
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 8001
@@ -27,6 +27,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: aim-config
+          env:
+            - name: INFERENCE_BATCH_SIZE
+              value: "32"
 
           startupProbe:
             httpGet:

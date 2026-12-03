@@ -14,12 +14,8 @@ data:
     limit_req_zone $prediction_limit_key zone=prediction:10m rate=5r/m;
 
     server {
-        listen 443 ssl;
-        server_name localhost;
-
-        ssl_certificate /etc/nginx/certs/server.crt;
-        ssl_certificate_key /etc/nginx/certs/server.key;
-        ssl_protocols TLSv1.2 TLSv1.3;
+        listen 80;
+        server_name _;
 
         root /usr/share/nginx/html;
         index index.html;

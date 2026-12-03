@@ -34,11 +34,17 @@ spec:
     spec:
       containers:
         - name: mlflow
-          image: localhost/aim/mlflow:v0.5.1
-          imagePullPolicy: Never
+          image: kang-zot.lab.terminal-lab.kr/aim/mlflow:v0.5.1
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 5000
+
+          envFrom:
+            - configMapRef:
+                name: aim-mlflow-config
+            - secretRef:
+                name: aim-mlflow-secret
 
           volumeMounts:
             - name: mlflow-data

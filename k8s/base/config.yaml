@@ -26,7 +26,7 @@ data:
   PREDICTION_API_ENABLED: "1"
 
   AUTO_PREDICTION_ENABLED: "1"
-  AUTO_PREDICTION_ORIGIN: "https://localhost:9443"
+  AUTO_PREDICTION_ORIGIN: "https://cloud-316-fa2221b5-90717a.lab.terminal-lab.kr"
 
   MONITORING_INFERENCE_ENABLED: "0"
   MONITORING_ALERT_WORKER_ENABLED: "0"
@@ -37,6 +37,7 @@ kind: ConfigMap
 metadata:
   name: aim-mlflow-config
   namespace: aim
+
 data:
-  MLFLOW_ARTIFACTS_DESTINATION: "s3://mlflow-artifacts"
+  MLFLOW_ARTIFACTS_DESTINATION: "s3://mlflow-artifacts/k8s-test"
   MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow:5000,localhost:5000,127.0.0.1:5000"

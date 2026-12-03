@@ -18,11 +18,11 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: localhost/aim/nginx:v0.5
-          imagePullPolicy: Never
+          image: kang-zot.lab.terminal-lab.kr/aim/nginx:v0.5
+          imagePullPolicy: IfNotPresent
 
           ports:
-            - containerPort: 443
+            - containerPort: 80
 
           volumeMounts:
             - name: nginx-config
@@ -30,15 +30,11 @@ spec:
               subPath: default.conf
               readOnly: true
 
-            - name: nginx-tls
-              mountPath: /etc/nginx/certs
-              readOnly: true
-
           readinessProbe:
             httpGet:
-              scheme: HTTPS
+              scheme: HTTP
               path: /
-              port: 443
+              port: 80
             periodSeconds: 10
             timeoutSeconds: 5
 
@@ -55,15 +51,6 @@ spec:
           configMap:
             name: aim-nginx-config
 
-        - name: nginx-tls
-          secret:
-            secretName: aim-nginx-tls
-            items:
-              - key: tls.crt
-                path: server.crt
-              - key: tls.key
-                path: server.key
-
 ---
 apiVersion: v1
 kind: Service
@@ -77,6 +64,6 @@ spec:
     app: nginx
 
   ports:
-    - name: https
-      port: 443
-      targetPort: 443
+    - name: http
+      port: 80
+      targetPort: 80

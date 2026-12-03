@@ -32,13 +32,10 @@ spec:
         app: mysql
 
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: kind-worker
-
       containers:
         - name: mysql
-          image: localhost/aim/mysql:v0.5
-          imagePullPolicy: Never
+          image: kang-zot.lab.terminal-lab.kr/aim/mysql:v0.5
+          imagePullPolicy: IfNotPresent
 
           ports:
             - containerPort: 3306
@@ -109,6 +106,7 @@ spec:
     - metadata:
         name: mysql-data
       spec:
+        storageClassName: standard
         accessModes:
           - ReadWriteOnce
         resources:
